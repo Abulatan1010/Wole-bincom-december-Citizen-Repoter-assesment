@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Citizen Reporter Dashboard</title>
+
+         <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+     <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+   <div class="app">
+
+
+  <h1><i class="fa-solid fa-gauge-high"></i> Citizen Reporter</h1>
+<p class="hero-p">Community Incident Reporting System</p>
+
+
+
+<div class="stat-card">
+    <h2 id="totalReports"><i class="fa-solid fa-chart-column"></i>30</h2>
+    <p>Total Reports</p>
+</div>
+<div class="stat-card">
+    <h2 id="pendingReports"><i class="fa-solid fa-hourglass-half"></i>0</h2>
+    <p>Pending</p>
+</div>
+
+<div class="stat-card">
+    <h2 id="progressReports"><i class="fa-solid fa-circle-check"></i>0</h2>
+    <p>In Progress</p>
+</div>
+
+<div class="stat-card">
+    <h2 id="resolvedReports"><i class="fa-solid fa-circle-check"></i> 0</h2>
+    <p>Resolved</p>
+</div>
+
+
+<p id="welcomeUser"><i class="fa-solid fa-user"></i>Welcome back</p>
+
+<hr>
+
+<button onclick="window.location.href='report.html'">
+<i class="fa-solid fa-triangle-exclamation"></i>
+Report incident
+</button>
+
+<br><br>
+
+<button onclick="window.location.href='incident.html'">
+<i class="fa-solid fa-file-lines"></i>
+View Reports
+</button>
+
+<br><br>
+
+<button onclick="window.location.href='admin.html'">
+<i class="fa-solid fa-user-shield"></i>
+Admin Dashboard
+</button>
+
+<br><br>
+
+<button onclick="logoutUser()">
+<i class="fa-solid fa-right-from-bracket"></i>Logout</button>
+
+ 
+
+<footer>
+
+<p>
+<i class="fa-regular fa-copyright"></i>
+2026 Citizen Reporter Developed by Olawole Samuel Abulatan (WoleDev)
+</p>
+
+
+
+</footer>
+
+</div>
+
+
+<script src="js/firebase.js"></script>
+<script src="js/dashboard.js"></script>
+
+
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>All Reports</title>
+
+    <link rel="stylesheet" href="css/index.css">
+          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
+    
+
+</head>
+
+<body>
+
+<div class="app">
+
+  <h1><i class="fa-solid fa-file-lines"></i></i> Citizen Reporter</h1>
+<p class="hero-p">Community Incident Reporting System</p>
+
+    <h3>Submitted Reports</h3>
+ 
+    <!-- Search boxs: -->
+    <input  
+    type="text"
+    id="searchInput"
+    placeholder=" Search by category or description..."
+>
+<i class="fa-solid fa-magnifying-glass"></i>
+<br><br>
+
+<select id="statusFilter">
+    <i class="fa-solid fa-filter"></i>
+    <option value="All">All Reports</option>
+    <option value="Pending">Pending</option>
+    <option value="In Progress">In Progress</option>
+    <option value="Resolved">Resolved</option>
+</select>
+
+<br><br>
+
+    <!-- Reports will appear here -->
+    <div id="reportList">
+
+        Loading reports...
+
+    </div>
+
+    <br>
+
+    <button onclick="window.location.href='dashboard.html'">
+
+        <i class="fa-solid fa-arrow-left"></i>Back to Dashboard
+
+    </button>
+
+  <footer>
+
+<p>
+<i class="fa-regular fa-copyright"></i>
+2026 Citizen Reporter Developed by Olawole Samuel Abulatan (WoleDev)
+</p>
+
+</footer>
+</div>
+
+<script src="js/firebase.js"></script>
+<script src="js/incident.js"></script>
+
+</body>
+
+</html>
