@@ -1,262 +1,415 @@
+// ========================================
+// ADMIN DASHBOARD
+// ========================================
 
-// ADMIN.JS
-
-
-// Admin email(s)
+// Temporary admin email list.
+// IMPORTANT: Real admin security must also be enforced
+// with Firestore Security Rules.
 const adminEmails = [
     "samuwole2020@gmail.com"
 ];
 
 
-// CHECK LOGIN & ADMIN ACCESS
+// ========================================
+// CHECK ADMIN ACCESS
+// ========================================
 
-
-auth.onAuthStateChanged(function(user){
-
-    if(user){
-
-        if(adminEmails.includes(user.email)){
-
-            loadAdminReports();
-
-        }else{
-
-            alert("Access Denied! Admins only.");
-
-            window.location.href = "dashboard.html";
-
+document.addEventListener("DOMContentLoaded", function () {
+    auth.onAuthStateChanged(function (user) {
+        if (!user) {
+            window.location.href = "login.html";
+            return;
         }
 
-    }else{
+        const isAdmin = adminEmails.includes(
+            user.email.toLowerCase()
+        );
 
-        window.location.href = "index.html";
+        if (!isAdmin) {
+            alert("Access denied. Admins only.");
+            window.location.href = "dashboard.html";
+            return;
+        }
 
-    }
-
+        loadAdminIncidents();
+    });
 });
 
 
-// LOAD REPORTS
+// ========================================
+// LOAD ALL INCIDENTS
+// ========================================
 
+async function loadAdminIncidents() {
+    const container =
+        document.getElementById("adminIncidents");
 
-function loadAdminReports(){
+    const loading =
+        document.getElementById("loadingMessage");
 
-    const container = document.getElementById("adminReports");
-
-    container.innerHTML = `
-        <div class="loading">
-            ⏳ Loading reports...
-        </div>
-    `;
-
-    db.collection("incident")
-    .orderBy("createdAt","desc")
-    .get()
-
-    .then(function(snapshot){
-
-        container.innerHTML = "";
-
-        let total = snapshot.size;
-        let pending = 0;
-        let progress = 0;
-        let resolved = 0;
-
-        if(snapshot.empty){
-
-            container.innerHTML = `
-                <div class="empty">
-                   <i class="fa-solid fa-folder-open"></i>
-                  No reports submitted yet.
-                    <h3>No Incidents Yet</h3>
-                    <p>Reports submitted by citizens will appear here.</p>
-                </div>
-            `;
-
-        }
-
-        snapshot.forEach(function(doc){
-
-            const report = doc.data();
-
-            // Count reports
-            if(report.status === "Pending"){
-                pending++;
-            }else if(report.status === "In Progress"){
-                progress++;
-            }else if(report.status === "Resolved"){
-                resolved++;
-            }
-
-            let date = "No Date";
-
-            if(report.createdAt){
-                date = report.createdAt.toDate().toLocaleString();
-            }
-
-            const card = document.createElement("div");
-
-            card.className = "card";
-
-            card.innerHTML = `
-
-                <h3>${report.category}</h3>
-
-                ${report.image ? `
-                <img
-                    src="${report.image}"
-                    width="100%"
-                    style="border-radius:10px;margin-bottom:10px;">
-                ` : ""}
-
-                <p>${report.description}</p>
-
-                <p><strong>Reported By:</strong> ${report.email}</p>
-
-                <p><strong>Date:</strong> ${date}</p>
-
-                <p><strong>Latitude:</strong> ${report.latitude}</p>
-
-                <p><strong>Longitude:</strong> ${report.longitude}</p>
-
-                <p><strong>Status:</strong></p>
-
-                <select onchange="updateStatus('${doc.id}', this.value)">
-
-                    <option value="Pending"
-                    ${report.status==="Pending" ? "selected" : ""}>
-                    Pending
-                    </option>
-
-                    <option value="In Progress"
-                    ${report.status==="In Progress" ? "selected" : ""}>
-                    In Progress
-                    </option>
-
-                    <option value="Resolved"
-                    ${report.status==="Resolved" ? "selected" : ""}>
-                    Resolved
-                    </option>
-
-                </select>
-
-                <br><br>
-
-                <div class="admin-buttons">
-
-                    <button onclick="openMap(${report.latitude}, ${report.longitude})">
-                       <i class="fa-solid fa-map-location-dot"></i> View Map
-                    </button>
-
-                    <button onclick="deleteReport('${doc.id}')">
-                        🗑 Delete
-                    </button>
-
-                </div>
-
-                <hr>
-
-            `;
-
-            container.appendChild(card);
-
-        });
-
-        // Update statistics
-        document.getElementById("adminTotal").innerHTML = total;
-        document.getElementById("adminPending").innerHTML = pending;
-        document.getElementById("adminProgress").innerHTML = progress;
-        document.getElementById("adminResolved").innerHTML = resolved;
-
-    })
-
-    .catch(function(error){
-
-        console.log(error);
-
-        container.innerHTML = "<h3>Unable to load reports.</h3>";
-
-    });
-
-}
-
-
-// UPDATE STATUS
-
-
-function updateStatus(id,newStatus){
-
-    if(!confirm("Update this report status?")){
-        loadAdminReports();
+    if (!container) {
         return;
     }
 
-    db.collection("incident")
-    .doc(id)
-    .update({
+    try {
+        if (loading) {
+            loading.style.display = "block";
+        }
 
-        status:newStatus
+        const snapshot = await db
+            .collection("incidents")
+            .orderBy("createdAt", "desc")
+            .get();
 
-    })
+        container.innerHTML = "";
 
-    .then(function(){
+        if (loading) {
+            loading.style.display = "none";
+        }
 
-        alert("Status updated successfully.");
+        if (snapshot.empty) {
+            container.innerHTML = `
+                <div class="empty-state">
+                    <p>No incident reports found.</p>
+                </div>
+            `;
 
-        loadAdminReports();
+            return;
+        }
 
-    })
+        snapshot.forEach(function (doc) {
+            const incident = doc.data();
 
-    .catch(function(error){
+            const card = createAdminIncidentCard(
+                doc.id,
+                incident
+            );
 
-        alert(error.message);
-
-    });
-
-}
-
-
-// DELETE REPORT
-
-
-function deleteReport(id){
-
-    if(confirm("Are you sure you want to delete this report?")){
-
-        db.collection("incident")
-        .doc(id)
-        .delete()
-
-        .then(function(){
-
-            alert("Report deleted successfully.");
-
-            loadAdminReports();
-
-        })
-
-        .catch(function(error){
-
-            alert(error.message);
-
+            container.appendChild(card);
         });
 
-    }
+    } catch (error) {
+        console.error(
+            "Error loading admin incidents:",
+            error
+        );
 
+        if (loading) {
+            loading.style.display = "none";
+        }
+
+        container.innerHTML = `
+            <div class="empty-state">
+                <p>Unable to load reports.</p>
+                <button onclick="loadAdminIncidents()">
+                    Try Again
+                </button>
+            </div>
+        `;
+    }
 }
 
 
-// GOOGLE MAP
+// ========================================
+// CREATE ADMIN INCIDENT CARD
+// ========================================
 
+function createAdminIncidentCard(id, incident) {
+    const card = document.createElement("div");
 
-function openMap(latitude,longitude){
+    card.className = "card admin-incident-card";
 
-    window.open(
-
-        "https://www.google.com/maps?q="+latitude+","+longitude,
-
-        "_blank"
-
+    const title = escapeHtml(
+        incident.title || "Untitled Report"
     );
 
+    const description = escapeHtml(
+        incident.description || "No description provided."
+    );
+
+    const location = escapeHtml(
+        incident.location || "Not provided"
+    );
+
+    const category = escapeHtml(
+        incident.category || "General"
+    );
+
+    const userEmail = escapeHtml(
+        incident.userEmail || "Unknown user"
+    );
+
+    const status = (
+        incident.status || "pending"
+    ).toLowerCase();
+
+    const imageUrl = incident.imageUrl || "";
+
+    let dateText = "Date unavailable";
+
+    if (incident.createdAt) {
+        dateText = incident.createdAt
+            .toDate()
+            .toLocaleString();
+    }
+
+    card.innerHTML = `
+        <div class="incident-content">
+
+            ${
+                imageUrl
+                    ? `
+                        <img
+                            src="${escapeAttribute(imageUrl)}"
+                            alt="Incident image"
+                            class="incident-image"
+                            loading="lazy"
+                        >
+                    `
+                    : ""
+            }
+
+            <h3>${title}</h3>
+
+            <p>
+                <strong>Category:</strong>
+                ${category}
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                ${location}
+            </p>
+
+            <p>
+                <strong>Description:</strong>
+                ${description}
+            </p>
+
+            <p>
+                <strong>Reported by:</strong>
+                ${userEmail}
+            </p>
+
+            <p>
+                <strong>Date:</strong>
+                ${escapeHtml(dateText)}
+            </p>
+
+            <p>
+                <strong>Status:</strong>
+                <span class="status ${getStatusClass(status)}">
+                    ${escapeHtml(
+                        capitalizeFirstLetter(status)
+                    )}
+                </span>
+            </p>
+
+            <div class="admin-actions">
+
+                <button
+                    type="button"
+                    onclick="updateIncidentStatus(
+                        '${id}',
+                        'pending'
+                    )"
+                >
+                    Pending
+                </button>
+
+                <button
+                    type="button"
+                    onclick="updateIncidentStatus(
+                        '${id}',
+                        'in progress'
+                    )"
+                >
+                    In Progress
+                </button>
+
+                <button
+                    type="button"
+                    onclick="updateIncidentStatus(
+                        '${id}',
+                        'resolved'
+                    )"
+                >
+                    Resolved
+                </button>
+
+                <button
+                    type="button"
+                    onclick="deleteIncident('${id}')"
+                >
+                    Delete
+                </button>
+
+            </div>
+
+        </div>
+    `;
+
+    return card;
+}
+
+
+// ========================================
+// UPDATE INCIDENT STATUS
+// ========================================
+
+async function updateIncidentStatus(id, status) {
+    if (!id || !status) {
+        return;
+    }
+
+    const confirmed = confirm(
+        `Change this report status to "${status}"?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        await db
+            .collection("incidents")
+            .doc(id)
+            .update({
+                status: status,
+                updatedAt:
+                    firebase.firestore.FieldValue
+                        .serverTimestamp()
+            });
+
+        alert("Report status updated.");
+
+        loadAdminIncidents();
+
+    } catch (error) {
+        console.error(
+            "Error updating incident:",
+            error
+        );
+
+        alert(
+            "Unable to update the report. " +
+            "Please try again."
+        );
+    }
+}
+
+
+// ========================================
+// DELETE INCIDENT
+// ========================================
+
+async function deleteIncident(id) {
+    if (!id) {
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to delete this report? " +
+        "This action cannot be undone."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        await db
+            .collection("incidents")
+            .doc(id)
+            .delete();
+
+        alert("Report deleted successfully.");
+
+        loadAdminIncidents();
+
+    } catch (error) {
+        console.error(
+            "Error deleting incident:",
+            error
+        );
+
+        alert(
+            "Unable to delete the report. " +
+            "Please try again."
+        );
+    }
+}
+
+
+// ========================================
+// LOGOUT
+// ========================================
+
+function logout() {
+    auth.signOut()
+        .then(function () {
+            window.location.href = "login.html";
+        })
+        .catch(function (error) {
+            console.error(
+                "Logout error:",
+                error
+            );
+
+            alert(
+                "Unable to log out. Please try again."
+            );
+        });
+}
+
+
+// ========================================
+// HELPER FUNCTIONS
+// ========================================
+
+function getStatusClass(status) {
+    switch (status) {
+        case "resolved":
+            return "status-resolved";
+
+        case "in progress":
+        case "in-progress":
+        case "processing":
+            return "status-processing";
+
+        case "rejected":
+            return "status-rejected";
+
+        case "pending":
+        default:
+            return "status-pending";
+    }
+}
+
+
+function capitalizeFirstLetter(text) {
+    if (!text) {
+        return "";
+    }
+
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+function escapeAttribute(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 }

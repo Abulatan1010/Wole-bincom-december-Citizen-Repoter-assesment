@@ -1,127 +1,234 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Report Incident</title>
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Citizen Reporter - Submit Report</title>
 
     <link rel="stylesheet" href="css/index.css">
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <!-- Firebase -->
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
-
-
 </head>
 
 <body>
 
-<div class="app">
+    <main class="app">
 
-     <h1><i class="fa-solid fa-shield-halved"></i> Citizen Reporter</h1>
-<p class="hero-p">Community Incident Reporting System</p>
+        <!-- ========================================
+             HEADER
+             ======================================== -->
+
+        <header class="page-header">
+
+            <div>
+                <h1>Report an Incident</h1>
+
+                <p>
+                    Provide accurate information about
+                    the incident.
+                </p>
+            </div>
+
+            <a
+                href="dashboard.html"
+                class="secondary-btn"
+            >
+                Dashboard
+            </a>
+
+        </header>
 
 
+        <!-- ========================================
+             REPORT FORM
+             ======================================== -->
 
-    <h3 ><i class="fa-solid fa-pen-to-square"></i>Report an Incident</h3>
+        <section class="card">
 
-    <!-- Category -->
-    <label><i class="fa-solid fa-list"></i>Incident Category</label>
+            <form id="reportForm">
 
-    <select id="category">
+                <!-- Title -->
+                <div class="form-group">
 
-        <option value="">Select Category</option>
+                    <label for="title">
+                        Incident Title
+                    </label>
 
-        <option>Pothole</option>
+                    <input
+                        type="text"
+                        id="title"
+                        name="title"
+                        placeholder="Example: Broken street light"
+                        maxlength="100"
+                        required
+                    >
 
-        <option>Waste Dumping</option>
+                </div>
 
-        <option>Broken Streetlight</option>
 
-        <option>Vandalism</option>
+                <!-- Category -->
+                <div class="form-group">
 
-        <option>Flooding</option>
+                    <label for="category">
+                        Category
+                    </label>
 
-        <option>Other</option>
+                    <select
+                        id="category"
+                        name="category"
+                        required
+                    >
 
-    </select>
+                        <option value="">
+                            Select a category
+                        </option>
 
-    <br><br>
+                        <option value="Road">
+                            Road / Traffic
+                        </option>
 
-    <!-- Description -->
+                        <option value="Electricity">
+                            Electricity
+                        </option>
 
-    <label><i class="fa-solid fa-align-left"></i>Description</label>
+                        <option value="Water">
+                            Water
+                        </option>
 
-    <textarea
-        id="description"
-        rows="5"
-        placeholder="Describe what happened..."
-    ></textarea>
+                        <option value="Security">
+                            Security
+                        </option>
 
-    <br><br>
+                        <option value="Waste">
+                            Waste Management
+                        </option>
 
-    <!-- Upload Photo -->
+                        <option value="Infrastructure">
+                            Infrastructure
+                        </option>
 
-    <label><i class="fa-solid fa-camera"></i>Upload Photo</label>
+                        <option value="Environment">
+                            Environment
+                        </option>
 
-    <input
-        type="file"
-        id="photo"
-        accept="image/*"
-    >
+                        <option value="Other">
+                            Other
+                        </option>
 
-    <br><br>
+                    </select>
 
-    <!-- GPS -->
+                </div>
 
-    <button type="button" id="locationBtn">
 
-       <i class="fa-solid fa-location-dot"></i> Get Current Location
+                <!-- Location -->
+                <div class="form-group">
 
-    </button>
+                    <label for="location">
+                        Location
+                    </label>
 
-    <p id="locationText">
+                    <input
+                        type="text"
+                        id="location"
+                        name="location"
+                        placeholder="Enter the incident location"
+                        maxlength="200"
+                        required
+                    >
 
-        No location selected.
+                </div>
 
-    </p>
 
-    <br>
+                <!-- Description -->
+                <div class="form-group">
 
-    <!-- Submit -->
+                    <label for="description">
+                        Description
+                    </label>
 
-    <button id="submitReport">
+                    <textarea
+                        id="description"
+                        name="description"
+                        rows="6"
+                        maxlength="2000"
+                        placeholder="Describe what happened..."
+                        required
+                    ></textarea>
 
-       <i class="fa-solid fa-paper-plane"></i> Submit Report
+                </div>
 
-    </button>
 
-    <br><br>
+                <!-- Image -->
+                <div class="form-group">
 
-    <button onclick="window.location.href='dashboard.html'">
+                    <label for="image">
+                        Evidence Image
+                        <small>(Optional)</small>
+                    </label>
 
-       <i class="fa-solid fa-arrow-left"></i> Back
+                    <input
+                        type="file"
+                        id="image"
+                        name="image"
+                        accept="image/*"
+                    >
 
-    </button>
+                    <small>
+                        Maximum file size: 5 MB.
+                    </small>
 
-<footer>
+                </div>
 
-<p>
-<i class="fa-regular fa-copyright"></i>
-2026 Citizen Reporter Developed by Olawole Samuel Abulatan (WoleDev)
-</p>
 
-</footer>
-</div>
+                <!-- Submit -->
+                <button
+                    type="submit"
+                    class="primary-btn"
+                >
+                    Submit Report
+                </button>
 
-<script src="js/firebase.js"></script>
-<script src="js/report.js"></script>
+            </form>
+
+        </section>
+
+
+        <!-- ========================================
+             FOOTER
+             ======================================== -->
+
+        <footer>
+
+            <p>
+                &copy; 2026 Citizen Reporter
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- ========================================
+         FIREBASE
+         ======================================== -->
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+
+    <!-- Firebase configuration -->
+    <script src="js/firebase.js"></script>
+
+    <!-- Report logic -->
+    <script src="js/report.js"></script>
 
 </body>
-
 </html>

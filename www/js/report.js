@@ -1,192 +1,162 @@
+// ========================================
+// INCIDENT REPORTING
+// ========================================
 
-// REPORT.JS
-// Handles creating and submitting reports
+const reportForm = document.getElementById("reportForm");
 
-// Check Login Status
+if (reportForm) {
+    reportForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
 
+        // Make sure the user is logged in
+        const user = auth.currentUser;
 
-let currentUser = null;
-
-auth.onAuthStateChanged(function (user) {
-
-    if (user) {
-
-        currentUser = user;
-
-        console.log("Logged in as:", currentUser.email);
-
-    } else {
-
-        alert("Please login first.");
-
-        window.location.href = "index.html";
-
-    }
-
-});
-
-
-// Variables
-
-
-let latitude = "";
-let longitude = "";
-let imageURL = "";
-
-
-// Get Current Location
-
-
-const locationBtn = document.getElementById("locationBtn");
-
-locationBtn.addEventListener("click", function () {
-
-    if (!navigator.geolocation) {
-
-        alert("Geolocation is not supported.");
-
-        return;
-
-    }
-
-    navigator.geolocation.getCurrentPosition(
-
-        function (position) {
-
-            latitude = position.coords.latitude;
-            longitude = position.coords.longitude;
-
-            document.getElementById("locationText").innerHTML =
-                "Latitude: " + latitude +
-                "<br>Longitude: " + longitude;
-
-        },
-
-        function (error) {
-
-            console.log(error);
-
-            alert("Unable to get your location.");
-
+        if (!user) {
+            alert("Please log in before submitting a report.");
+            window.location.href = "login.html";
+            return;
         }
 
-    );
+        // Get form fields
+        const titleInput = document.getElementById("title");
+        const descriptionInput = document.getElementById("description");
+        const locationInput = document.getElementById("location");
+        const categoryInput = document.getElementById("category");
+        const imageInput = document.getElementById("image");
 
-});
+        const title = titleInput ? titleInput.value.trim() : "";
+        const description = descriptionInput
+            ? descriptionInput.value.trim()
+            : "";
+        const location = locationInput
+            ? locationInput.value.trim()
+            : "";
+        const category = categoryInput
+            ? categoryInput.value
+            : "";
 
+        // Validate required fields
+        if (!title || !description || !location || !category) {
+            alert("Please fill in all required fields.");
+            return;
+        }
 
-// Upload Photo
+        try {
+            // Disable submit button while saving
+            const submitButton = reportForm.querySelector(
+                'button[type="submit"]'
+            );
 
+            if (submitButton) {
+                submitButton.disabled = true;
+                submitButton.textContent = "Submitting...";
+            }
 
-// const photoInput = document.getElementById("photo");
+            let imageUrl = "";
 
-// photoInput.addEventListener("change", function () {
+            // ========================================
+            // OPTIONAL IMAGE UPLOAD
+            // ========================================
 
-//     const file = photoInput.files[0];
+            if (
+                imageInput &&
+                imageInput.files &&
+                imageInput.files.length > 0
+            ) {
+                const file = imageInput.files[0];
 
-//     if (!file) return;
+                // Limit image size to 5 MB
+                const maxSize = 5 * 1024 * 1024;
 
-//     const fileName = Date.now() + "_" + file.name;
+                if (file.size > maxSize) {
+                    alert("Image must be smaller than 5 MB.");
 
-//     const storageRef = storage.ref("incidentPhotos/" + fileName);
+                    if (submitButton) {
+                        submitButton.disabled = false;
+                        submitButton.textContent = "Submit Report";
+                    }
 
-//     storageRef.put(file)
+                    return;
+                }
 
-//     .then(function(snapshot){
+                // Make sure it is an image
+                if (!file.type.startsWith("image/")) {
+                    alert("Please select a valid image file.");
 
-//         return snapshot.ref.getDownloadURL();
+                    if (submitButton) {
+                        submitButton.disabled = false;
+                        submitButton.textContent = "Submit Report";
+                    }
 
-//     })
+                    return;
+                }
 
-//     .then(function(url){
+                const fileName =
+                    Date.now() +
+                    "_" +
+                    file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
 
-//         imageURL = url;
+                const storageRef = storage
+                    .ref()
+                    .child(`incident-images/${user.uid}/${fileName}`);
 
-//         alert("Photo uploaded successfully!");
+                const uploadSnapshot = await storageRef.put(file);
 
-//     })
+                imageUrl = await uploadSnapshot.ref.getDownloadURL();
+            }
 
-//     .catch(function(error){
+            // ========================================
+            // SAVE INCIDENT TO FIRESTORE
+            // ========================================
 
-//         console.log(error);
+            await db.collection("incidents").add({
+                title: title,
+                description: description,
+                location: location,
+                category: category,
 
-//         alert(error.message);
+                imageUrl: imageUrl,
 
-//     });
+                userId: user.uid,
+                userEmail: user.email,
 
-// });
+                status: "pending",
 
+                createdAt: firebase.firestore.FieldValue.serverTimestamp()
+            });
 
+            alert("Your report has been submitted successfully!");
 
-
-// Submit Report
-
-
-const submitBtn = document.getElementById("submitReport");
-
-submitBtn.addEventListener("click", function () {
-
-    if (!currentUser) {
-
-        alert("Please wait... User session is loading.");
-
-        return;
-
-    }
-
-    const category = document.getElementById("category").value.trim();
-    const description = document.getElementById("description").value.trim();
-
-    if (category === "" || description === "") {
-
-        alert("Please complete all fields.");
-
-        return;
-
-    }
-
-    if (latitude === "" || longitude === "") {
-
-        alert("Please get your location first.");
-
-        return;
-
-    }
-
-    const report = {
-
-        userID: currentUser.uid,
-        email: currentUser.email,
-        category: category,
-        description: description,
-        latitude: latitude,
-        longitude: longitude,
-        image: imageURL,
-        status: "Pending",
-        createdAt: firebase.firestore.FieldValue.serverTimestamp()
-
-    };
-
-    console.log(report);
-
-    db.collection("incident")
-
-        .add(report)
-
-        .then(function () {
-
-            alert("Incident submitted successfully!");
-
+            // Return to dashboard
             window.location.href = "dashboard.html";
 
-        })
+        } catch (error) {
+            console.error("Error submitting report:", error);
 
-        .catch(function (error) {
+            let message =
+                "Unable to submit your report. Please try again.";
 
-            console.log("Error:", error);
+            if (error.code === "storage/unauthorized") {
+                message =
+                    "You do not have permission to upload this image.";
+            } else if (error.code === "storage/canceled") {
+                message = "Image upload was canceled.";
+            } else if (error.code === "permission-denied") {
+                message =
+                    "You do not have permission to submit this report.";
+            }
 
-            alert(error.message);
+            alert(message);
 
-        });
+            // Re-enable button
+            const submitButton = reportForm.querySelector(
+                'button[type="submit"]'
+            );
 
-});
+            if (submitButton) {
+                submitButton.disabled = false;
+                submitButton.textContent = "Submit Report";
+            }
+        }
+    });
+}

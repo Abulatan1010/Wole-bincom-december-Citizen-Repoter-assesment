@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Citizen Reporter - Login</title>
+
+    <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+
+    <main class="app">
+
+        <section class="auth-container">
+
+            <div class="auth-box">
+
+                <h1>Citizen Reporter</h1>
+
+                <p class="auth-subtitle">
+                    Login to your account
+                </p>
+
+                <form id="loginForm">
+
+                    <!-- Email -->
+                    <div class="form-group">
+                        <label for="email">
+                            Email Address
+                        </label>
+
+                        <input
+                            type="email"
+                            id="email"
+                            name="email"
+                            placeholder="Enter your email"
+                            autocomplete="email"
+                            required
+                        >
+                    </div>
+
+
+                    <!-- Password -->
+                    <div class="form-group">
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Enter your password"
+                            autocomplete="current-password"
+                            required
+                        >
+                    </div>
+
+
+                    <!-- Show Password -->
+                    <div class="show-password">
+                        <label>
+                            <input
+                                type="checkbox"
+                                id="showPassword"
+                            >
+
+                            <span>Show password</span>
+                        </label>
+                    </div>
+
+
+                    <!-- Submit -->
+                    <button
+                        type="submit"
+                        class="primary-btn"
+                    >
+                        Login
+                    </button>
+
+                </form>
+
+
+                <!-- Registration Link -->
+                <p class="auth-link">
+                    Don't have an account?
+                    <a href="index.html">
+                        Create an account
+                    </a>
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- ========================================
+         FIREBASE
+         ======================================== -->
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+
+    <!-- Firebase configuration -->
+    <script src="js/firebase.js"></script>
+
+    <!-- Shared authentication helpers -->
+    <script src="js/auth.js"></script>
+
+    <!-- Login logic -->
+    <script src="js/login.js"></script>
+
+</body>
+</html>

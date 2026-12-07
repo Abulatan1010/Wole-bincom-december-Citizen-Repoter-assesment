@@ -1,96 +1,98 @@
-
+// ========================================
 // DASHBOARD
+// ========================================
 
-
-// Check if a user is logged in
-auth.onAuthStateChanged(function(user) {
- console.log("user");
-    if (user) {
-
-       document.getElementById("welcomeUser").innerHTML =
-`
-<h3>👋 Welcome back</h3>
-<p>${user.email}</p>
-`;
-            loadDashboardStats();
-
-    } else {
-
-        console.log("No user logged in.");
-
-        window.location.href = "index.html";
-
-    }
-
+document.addEventListener("DOMContentLoaded", function () {
+    checkUser();
+    loadDashboardData();
 });
 
-function loadDashboardStats(){
 
-    let total=0;
-    let pending=0;
-    let progress=0;
-    let resolved=0;
+// ========================================
+// CHECK AUTHENTICATED USER
+// ========================================
 
-    db.collection("incident")
+function checkUser() {
+    auth.onAuthStateChanged(function (user) {
+        if (!user) {
+            // User is not logged in
+            window.location.href = "login.html";
+            return;
+        }
 
-    .get()
+        // Display user's email if the element exists
+        const welcomeUser = document.getElementById("welcomeUser");
 
-    .then(function(snapshot){
-
-        total=snapshot.size;
-
-        snapshot.forEach(function(doc){
-
-            const report=doc.data();
-
-            if(report.status==="Pending"){
-
-                pending++;
-
-            }
-
-            if(report.status==="In Progress"){
-
-                progress++;
-
-            }
-
-            if(report.status==="Resolved"){
-
-                resolved++;
-
-            }
-
-        });
-
-        document.getElementById("totalReports").innerHTML=total;
-        document.getElementById("pendingReports").innerHTML=pending;
-        document.getElementById("progressReports").innerHTML=progress;
-        document.getElementById("resolvedReports").innerHTML=resolved;
-
+        if (welcomeUser) {
+            welcomeUser.textContent = user.email;
+        }
     });
-
 }
 
-// LOGOUT
 
+// ========================================
+// LOAD DASHBOARD DATA
+// ========================================
 
-function logoutUser() {
+async function loadDashboardData() {
+    try {
+        const snapshot = await db.collection("incidents").get();
 
-    auth.signOut()
+        let totalReports = 0;
+        let pendingReports = 0;
+        let resolvedReports = 0;
 
-        .then(function() {
+        snapshot.forEach(function (doc) {
+            const incident = doc.data();
 
-            alert("Logged out successfully.");
+            totalReports++;
 
-            window.location.href = "index.html";
+            const status = (incident.status || "pending").toLowerCase();
 
-        })
+            if (status === "pending") {
+                pendingReports++;
+            }
 
-        .catch(function(error) {
-
-            alert(error.message);
-
+            if (status === "resolved") {
+                resolvedReports++;
+            }
         });
 
+        // Update statistics
+        updateElement("totalReports", totalReports);
+        updateElement("pendingReports", pendingReports);
+        updateElement("resolvedReports", resolvedReports);
+
+    } catch (error) {
+        console.error("Error loading dashboard data:", error);
+    }
+}
+
+
+// ========================================
+// UPDATE ELEMENT SAFELY
+// ========================================
+
+function updateElement(id, value) {
+    const element = document.getElementById(id);
+
+    if (element) {
+        element.textContent = value;
+    }
+}
+
+
+// ========================================
+// LOGOUT
+// ========================================
+
+function logout() {
+    auth.signOut()
+        .then(function () {
+            window.location.href = "login.html";
+        })
+        .catch(function (error) {
+            console.error("Logout error:", error);
+            alert("Unable to log out. Please try again.");
+        });
 }

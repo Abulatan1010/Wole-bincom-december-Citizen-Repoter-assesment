@@ -16,11 +16,13 @@
     "firebase": "^12.16.0"
   },
   "devDependencies": {
+    "cordova-android": "^15.1.0",
     "cordova-browser": "^7.0.0"
   },
   "cordova": {
     "platforms": [
-      "browser"
+      "browser",
+      "android"
     ]
   }
 }

@@ -1,238 +1,250 @@
+// ========================================
+// INCIDENT LIST
+// ========================================
 
-// INCIDENTS.JS
-// Displays all submitted reports
+document.addEventListener("DOMContentLoaded", function () {
+    auth.onAuthStateChanged(function (user) {
+        if (!user) {
+            window.location.href = "login.html";
+            return;
+        }
 
-
-let allReports = [];
-
-
-// CHECK LOGIN
-
-
-auth.onAuthStateChanged(function(user){
-
-    if(user){
-
-        console.log("Viewing reports as:", user.email);
-
-        loadReports();
-
-    }else{
-
-        window.location.href = "index.html";
-
-    }
-
+        loadIncidents();
+    });
 });
 
 
-// LOAD REPORTS
+// ========================================
+// LOAD INCIDENTS
+// ========================================
 
+async function loadIncidents() {
+    const incidentsContainer =
+        document.getElementById("incidentsContainer");
 
-function loadReports(){
+    const loadingMessage =
+        document.getElementById("loadingMessage");
 
-    const reportList = document.getElementById("reportList");
+    const emptyMessage =
+        document.getElementById("emptyMessage");
 
-    reportList.innerHTML = "Loading reports...";
+    try {
+        if (loadingMessage) {
+            loadingMessage.style.display = "block";
+        }
 
-    db.collection("incident")
+        if (emptyMessage) {
+            emptyMessage.style.display = "none";
+        }
 
-    .orderBy("createdAt","desc")
+        const snapshot = await db
+            .collection("incidents")
+            .orderBy("createdAt", "desc")
+            .get();
 
-    .get()
+        if (loadingMessage) {
+            loadingMessage.style.display = "none";
+        }
 
-    .then(function(snapshot){
+        if (!incidentsContainer) {
+            return;
+        }
 
-        if(snapshot.empty){
+        // Clear existing incidents
+        incidentsContainer.innerHTML = "";
 
-            reportList.innerHTML = "<h3>No reports submitted yet.</h3>";
+        if (snapshot.empty) {
+            if (emptyMessage) {
+                emptyMessage.style.display = "block";
+            }
 
             return;
-
         }
 
-        allReports = [];
+        snapshot.forEach(function (doc) {
+            const incident = doc.data();
 
-        snapshot.forEach(function(doc){
-
-            allReports.push(doc.data());
-
-        });
-
-        displayReports(allReports);
-
-    })
-
-    .catch(function(error){
-
-        console.log(error);
-
-        reportList.innerHTML = "<h3>Unable to load reports.</h3>";
-
-    });
-
-}
-
-
-// DISPLAY REPORTS
-
-
-function displayReports(reports){
-
-    const reportList = document.getElementById("reportList");
-
-    reportList.innerHTML = "";
-
-    reports.forEach(function(report){
-
-        const card = document.createElement("div");
-
-        card.className = "card";
-
-        let date = "No Date";
-
-        if(report.createdAt){
-
-            date = report.createdAt.toDate().toLocaleString();
-
-        }
-
-        card.innerHTML = `
-
-<h3>${report.category}</h3>
-
-${report.image ? `
-<img
-    src="${report.image}"
-    width="100%"
-    style="border-radius:10px;margin-bottom:10px;">
-` : ""}
-
-<p>${report.description}</p>
-
-<p><strong><i class="fa-solid fa-user"></i> Reporter:</strong> ${report.email}</p>
-
-<p><strong><i class="fa-solid fa-calendar-days"></i>Date:</strong> ${date}</p>
-
-<p>
-<strong>Status:</strong>
-<span class="${getStatusClass(report.status)}">
-${report.status}
-</span>
-</p>
-
-<button onclick="openMap(${report.latitude}, ${report.longitude})">
-<i class="fa-solid fa-map-location-dot"></i> View Location
-</button>
-
-`;
-        reportList.appendChild(card);
-
-    });
-
-}
-
-function getStatusClass(status){
-
-    if(status === "Pending"){
-
-        return "pending";
-
-    }
-
-    if(status === "In Progress"){
-
-        return "progress";
-
-    }
-
-    if(status === "Resolved"){
-
-        return "resolved";
-
-    }
-
-    return "";
-
-}
-
-
-
-
-// SEARCH REPORTS
-
-
-const searchInput = document.getElementById("searchInput");
-
-if(searchInput){
-
-    searchInput.addEventListener("keyup", function(){
-
-        const keyword = this.value.toLowerCase();
-
-        const filtered = allReports.filter(function(report){
-
-            return (
-
-                report.category.toLowerCase().includes(keyword) ||
-
-                report.description.toLowerCase().includes(keyword)
-
+            const card = createIncidentCard(
+                doc.id,
+                incident
             );
 
+            incidentsContainer.appendChild(card);
         });
 
-        displayReports(filtered);
+    } catch (error) {
+        console.error("Error loading incidents:", error);
 
-    });
-
-}
-
-
-// OPEN GOOGLE MAPS
-
-
-function openMap(latitude, longitude){
-
-    window.open(
-
-        "https://www.google.com/maps?q=" + latitude + "," + longitude,
-
-        "_blank"
-
-    );
-
-}
-
-
-
-// FILTER REPORTS
-
-
-const statusFilter = document.getElementById("statusFilter");
-
-if(statusFilter){
-
-    statusFilter.addEventListener("change", function(){
-
-        const status = this.value;
-
-        if(status === "All"){
-
-            displayReports(allReports);
-
-            return;
-
+        if (loadingMessage) {
+            loadingMessage.style.display = "none";
         }
 
-        const filtered = allReports.filter(function(report){
+        if (incidentsContainer) {
+            incidentsContainer.innerHTML = `
+                <div class="empty-state">
+                    <p>Unable to load reports.</p>
+                    <button onclick="loadIncidents()">
+                        Try Again
+                    </button>
+                </div>
+            `;
+        }
+    }
+}
 
-            return report.status === status;
 
-        });
+// ========================================
+// CREATE INCIDENT CARD
+// ========================================
 
-        displayReports(filtered);
+function createIncidentCard(id, incident) {
+    const card = document.createElement("div");
 
-    });
+    card.className = "card incident-card";
 
+    const title = escapeHtml(
+        incident.title || "Untitled Report"
+    );
+
+    const description = escapeHtml(
+        incident.description || "No description provided."
+    );
+
+    const location = escapeHtml(
+        incident.location || "Location not provided"
+    );
+
+    const category = escapeHtml(
+        incident.category || "General"
+    );
+
+    const status = (
+        incident.status || "pending"
+    ).toLowerCase();
+
+    const userEmail = escapeHtml(
+        incident.userEmail || "Unknown user"
+    );
+
+    const imageUrl = incident.imageUrl || "";
+
+    let dateText = "Date unavailable";
+
+    if (incident.createdAt) {
+        const date = incident.createdAt.toDate();
+
+        dateText = date.toLocaleString();
+    }
+
+    card.innerHTML = `
+        <div class="incident-content">
+
+            ${
+                imageUrl
+                    ? `
+                        <img
+                            src="${escapeAttribute(imageUrl)}"
+                            alt="Incident image"
+                            class="incident-image"
+                            loading="lazy"
+                        >
+                    `
+                    : ""
+            }
+
+            <h3>${title}</h3>
+
+            <p>
+                <strong>Category:</strong>
+                ${category}
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                ${location}
+            </p>
+
+            <p>
+                <strong>Description:</strong>
+                ${description}
+            </p>
+
+            <p>
+                <strong>Reported by:</strong>
+                ${userEmail}
+            </p>
+
+            <p>
+                <strong>Date:</strong>
+                ${escapeHtml(dateText)}
+            </p>
+
+            <span class="status ${getStatusClass(status)}">
+                ${escapeHtml(capitalizeFirstLetter(status))}
+            </span>
+
+        </div>
+    `;
+
+    return card;
+}
+
+
+// ========================================
+// STATUS CLASS
+// ========================================
+
+function getStatusClass(status) {
+    switch (status) {
+        case "resolved":
+            return "status-resolved";
+
+        case "in progress":
+        case "in-progress":
+        case "processing":
+            return "status-processing";
+
+        case "rejected":
+            return "status-rejected";
+
+        case "pending":
+        default:
+            return "status-pending";
+    }
+}
+
+
+// ========================================
+// CAPITALIZE TEXT
+// ========================================
+
+function capitalizeFirstLetter(text) {
+    if (!text) {
+        return "";
+    }
+
+    return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+
+// ========================================
+// BASIC HTML SAFETY
+// ========================================
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+
+function escapeAttribute(value) {
+    return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
 }

@@ -1,9 +1,6 @@
 
 
-
-// =========================
 // LOGIN USER
-// =========================
 
 document.getElementById("Login").addEventListener("click", function () {
 
@@ -32,6 +29,10 @@ window.location.href = "dashboard.html";
 
         .catch((error) => {
 
+
+
+
+            
             alert("Login Failed: " + error.message);
 
             console.error(error);

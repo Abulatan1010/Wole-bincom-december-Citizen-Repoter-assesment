@@ -1,82 +1,273 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-
     <meta charset="UTF-8">
 
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-    <title>All Reports</title>
+    <title>Citizen Reporter - Incident Reports</title>
 
     <link rel="stylesheet" href="css/index.css">
-          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <!-- Firebase -->
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-storage-compat.js"></script>
-    
-
 </head>
 
 <body>
 
-<div class="app">
+    <main class="app">
 
-  <h1><i class="fa-solid fa-file-lines"></i></i> Citizen Reporter</h1>
-<p class="hero-p">Community Incident Reporting System</p>
+     
+             <!-- HEADER -->
+            
 
-    <h3>Submitted Reports</h3>
- 
-    <!-- Search boxs: -->
-    <input  
-    type="text"
-    id="searchInput"
-    placeholder=" Search by category or description..."
->
-<i class="fa-solid fa-magnifying-glass"></i>
-<br><br>
+        <header class="page-header">
 
-<select id="statusFilter">
-    <i class="fa-solid fa-filter"></i>
-    <option value="All">All Reports</option>
-    <option value="Pending">Pending</option>
-    <option value="In Progress">In Progress</option>
-    <option value="Resolved">Resolved</option>
-</select>
+            <div>
+                <h1>Incident Reports</h1>
 
-<br><br>
+                <p>
+                    View reports submitted by citizens.
+                </p>
+            </div>
 
-    <!-- Reports will appear here -->
-    <div id="reportList">
+            <div class="header-actions">
 
-        Loading reports...
+                <a
+                    href="dashboard.html"
+                    class="secondary-btn"
+                >
+                    Dashboard
+                </a>
 
-    </div>
+                <a
+                    href="report.html"
+                    class="primary-btn"
+                >
+                    Submit Report
+                </a>
 
-    <br>
+            </div>
 
-    <button onclick="window.location.href='dashboard.html'">
+        </header>
 
-        <i class="fa-solid fa-arrow-left"></i>Back to Dashboard
 
-    </button>
+        <!-- ========================================
+             LOADING MESSAGE
+             ======================================== -->
 
-  <footer>
+        <div
+            id="loadingMessage"
+            class="loading"
+        >
+            Loading reports...
+        </div>
 
-<p>
-<i class="fa-regular fa-copyright"></i>
-2026 Citizen Reporter Developed by Olawole Samuel Abulatan (WoleDev)
-</p>
 
-</footer>
-</div>
+        <!-- ========================================
+             EMPTY MESSAGE
+             ======================================== -->
 
-<script src="js/firebase.js"></script>
-<script src="js/incident.js"></script>
+        <div
+            id="emptyMessage"
+            class="empty-state"
+            style="display: none;"
+        >
+            <h2>No Reports Yet</h2>
+
+            <p>
+                There are currently no incident reports
+                available.
+            </p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Citizen Reporter - Incident Reports</title>
+
+    <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+
+    <main class="app">
+
+        <!-- ========================================
+             HEADER
+             ======================================== -->
+
+        <header class="page-header">
+
+            <div>
+                <h1>Incident Reports</h1>
+
+                <p>
+                    View reports submitted by citizens.
+                </p>
+            </div>
+
+            <div class="header-actions">
+
+                <a
+                    href="dashboard.html"
+                    class="secondary-btn"
+                >
+                    Dashboard
+                </a>
+
+                <a
+                    href="report.html"
+                    class="primary-btn"
+                >
+                    Submit Report
+                </a>
+
+            </div>
+
+        </header>
+
+
+        <!-- ========================================
+             LOADING MESSAGE
+             ======================================== -->
+
+        <div
+            id="loadingMessage"
+            class="loading"
+        >
+            Loading reports...
+        </div>
+
+
+        <!-- ========================================
+             EMPTY MESSAGE
+             ======================================== -->
+
+        <div
+            id="emptyMessage"
+            class="empty-state"
+            style="display: none;"
+        >
+            <h2>No Reports Yet</h2>
+
+            <p>
+                There are currently no incident reports
+                available.
+            </p>
+
+            <a
+                href="report.html"
+                class="primary-btn"
+            >
+                Submit the First Report
+            </a>
+        </div>
+
+
+        <!-- ========================================
+             INCIDENT REPORTS
+             ======================================== -->
+
+        <section
+            id="incidentsContainer"
+            class="cards-grid"
+        ></section>
+
+
+        <!-- ========================================
+             FOOTER
+             ======================================== -->
+
+        <footer>
+
+            <p>
+                &copy; 2026 Citizen Reporter
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- ========================================
+         FIREBASE
+         ======================================== -->
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+
+    <!-- Firebase configuration -->
+    <script src="js/firebase.js"></script>
+
+    <!-- Incident page logic -->
+    <script src="js/incident.js"></script>
 
 </body>
+</html>
+            <a
+                href="report.html"
+                class="primary-btn"
+            >
+                Submit the First Report
+            </a>
+        </div>
 
+
+        <!-- ========================================
+             INCIDENTS
+             ======================================== -->
+
+        <section
+            id="incidentsContainer"
+            class="cards-grid"
+        ></section>
+
+
+        <!-- ========================================
+             FOOTER
+             ======================================== -->
+
+        <footer>
+
+            <p>
+                &copy; 2026 Citizen Reporter
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- ========================================
+         FIREBASE
+         ======================================== -->
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+
+    <!-- Firebase configuration -->
+    <script src="js/firebase.js"></script>
+
+    <!-- Incident logic -->
+    <script src="js/incident.js"></script>
+
+</body>
 </html>

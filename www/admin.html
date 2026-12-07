@@ -1,85 +1,129 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
+    <meta charset="UTF-8">
 
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
 
-<title>Admin Dashboard</title>
+    <title>Citizen Reporter - Admin Panel</title>
 
-<link rel="stylesheet" href="css/index.css">
-      <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
-
-
+    <link rel="stylesheet" href="css/index.css">
 </head>
 
 <body>
 
-<div class="app">
+    <main class="app">
 
-  <h1><i class="fa-solid fa-user-shield"></i> Citizen Reporter</h1>
-<p class="hero-p">Community Incident Reporting System</p>
+        <!-- ========================================
+             HEADER
+             ======================================== -->
 
-<h3><i class="fa-solid fa-chart-pie"></i>Admin Dashboard</h3>
-<div class="stats">
-    
+        <header class="page-header">
 
-    <div class="stat-card">
-        <h3 id="adminTotal">0</h3>
-        <p><i class="fa-solid fa-chart-column"></i>Total Reports</p>
-    </div>
+            <div>
+                <h1>Admin Panel</h1>
 
-    <div class="stat-card">
-        <h3 id="adminPending">0</h3>
-        <p><i class="fa-solid fa-hourglass-half"></i>Pending</p>
-    </div>
+                <p>
+                    Manage citizen incident reports.
+                </p>
+            </div>
 
-    <div class="stat-card">
-        <h3 id="adminProgress">0</h3>
-        <p><i class="fa-solid fa-spinner"></i>In Progress</p>
-    </div>
+            <div class="header-actions">
 
-    <div class="stat-card">
-        <h3 id="adminResolved">0</h3>
-        <p><i class="fa-solid fa-circle-check"></i>Resolved</p>
-    </div>
+                <a
+                    href="dashboard.html"
+                    class="secondary-btn"
+                >
+                    Dashboard
+                </a>
 
-</div>
+                <button
+                    type="button"
+                    class="secondary-btn"
+                    onclick="logout()"
+                >
+                    Logout
+                </button>
 
-<hr>
-<div id="adminReports">
-<i class="fa-solid fa-spinner fa-spin"></i>
-Loading...
+            </div>
 
-</div>
-
-<br>
-
-<button onclick="window.location.href='dashboard.html'">
-   
-
-<i class="fa-solid fa-arrow-left"></i>Back
-
-</button>
+        </header>
 
 
-<footer>
+        <!-- ========================================
+             ADMIN INFORMATION
+             ======================================== -->
 
-<p>
-<i class="fa-regular fa-copyright"></i>
-2026 Citizen Reporter Developed by Olawole Samuel Abulatan (WoleDev)
-</p>
+        <section class="card">
 
-</footer>
-</div>
+            <h2>Report Management</h2>
 
-<script src="js/firebase.js"></script>
-<script src="js/admin.js"></script>
+            <p>
+                Review submitted incident reports and
+                update their status.
+            </p>
+
+        </section>
+
+
+        <!-- ========================================
+             LOADING MESSAGE
+             ======================================== -->
+
+        <div
+            id="loadingMessage"
+            class="loading"
+        >
+            Loading reports...
+        </div>
+
+
+        <!-- ========================================
+             INCIDENT REPORTS
+             ======================================== -->
+
+        <section
+            id="adminIncidents"
+            class="cards-grid"
+        ></section>
+
+
+        <!-- ========================================
+             FOOTER
+             ======================================== -->
+
+        <footer>
+
+            <p>
+                &copy; 2026 Citizen Reporter
+            </p>
+
+        </footer>
+
+    </main>
+
+
+    <!-- ========================================
+         FIREBASE
+         ======================================== -->
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+
+
+    <!-- Firebase configuration -->
+    <script src="js/firebase.js"></script>
+
+    <!-- Admin page logic -->
+    <script src="js/admin.js"></script>
 
 </body>
-
 </html>
